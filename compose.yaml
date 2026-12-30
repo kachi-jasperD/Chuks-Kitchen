@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    container_name: chukskitchen-app
+    restart: unless-stopped
+
+    ports:
+      - "5050:5050"
+
+    environment:
+      PORT: 5050
+      MONGO_URI: mongodb://mongodb:27017/chuks_kitchen
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    networks:
+      - chuks-network
+
+  mongodb:
+    image: mongo:7.0
+    container_name: chukskitchen-mongodb
+    restart: unless-stopped
+
+    volumes:
+      - mongodb_data:/data/db
+
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - chuks-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  chuks-network:
+    driver: bridge
